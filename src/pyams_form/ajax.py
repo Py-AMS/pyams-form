@@ -38,7 +38,6 @@ from pyams_pagelet.pagelet import Pagelet
 from pyams_utils.adapter import adapter_config
 from pyams_utils.dict import merge_dict
 from pyams_utils.list import boolean_iter
-from pyams_zmi.ui.action import get_json_navigation_event
 
 
 __docformat__ = 'restructuredtext'
@@ -122,7 +121,14 @@ class AJAXAddForm(AJAXForm):
         return {
             'status': 'success',
             '@myams.events': [
-                get_json_navigation_event('content')
+                {
+                    'type': 'navigation:action',
+                    'payload': {
+                        'action': {
+                            'type': 'content',
+                        }
+                    }
+                }
             ]
         }
 
