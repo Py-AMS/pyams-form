@@ -11,6 +11,7 @@ coverage/
 build/
 dist/
 src/pyams_form.egg-info/
+src/*.dist-info/
 
 # Misc
 .DS_Store
@@ -56,4 +57,3 @@ __pycache__/
 
 # OS
 Thumbs.db
-src/*.dist-info/
