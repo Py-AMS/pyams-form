@@ -311,7 +311,7 @@ class ObjectWidget(Widget):
         return value, errors
 
     def extract(self, default=NO_VALUE):
-        if self.name + '-empty-marker' in self.request.params:
+        if self.request.get_param(f'{self.name}-empty-marker') is not None:
             self.update_widgets(set_errors=False)
 
             # important: widget extract MUST return RAW values

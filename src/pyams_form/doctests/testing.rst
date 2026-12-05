@@ -14,6 +14,19 @@ of the encoding desired.
   >>> from pyramid.testing import setUp, tearDown
   >>> config = setUp(hook_zca=True)
 
+  >>> from cornice import includeme as include_cornice
+  >>> include_cornice(config)
+  >>> from cornice_swagger import includeme as include_swagger
+  >>> include_swagger(config)
+  >>> from pyams_utils import includeme as include_utils
+  >>> include_utils(config)
+  >>> from pyams_site import includeme as include_site
+  >>> include_site(config)
+  >>> from pyams_i18n import includeme as include_i18n
+  >>> include_i18n(config)
+  >>> from pyams_form import includeme as include_form
+  >>> include_form(config)
+
   >>> import zope.schema
   >>> from pyams_form import widget
   >>> from pyams_form import testing

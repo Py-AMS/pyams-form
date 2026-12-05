@@ -31,7 +31,19 @@ __docformat__ = 'restructuredtext'
 class GroupManager:  # pylint: disable=no-member
     """Base groups manager mixin class"""
 
+    _groups = ()
     groups = ()
+
+    def get_static_groups(self):
+        """Internal groups iterator getter"""
+        for group_class in self._groups or ():
+            # only instantiate the group_class if it hasn't already
+            # been instantiated
+            if IGroup.providedBy(group_class):
+                group = group_class
+            else:
+                group = group_class(self.context, self.request, self)
+            yield group
 
     def get_groups(self):
         """Internal groups iterator getter"""
@@ -40,25 +52,15 @@ class GroupManager:  # pylint: disable=no-member
                            registry.getAdapters((self.context, self.request, self), IGroup)),
                           key=get_form_weight)
 
+    def reset_groups(self):
+        """Reset groups"""
+        self.groups = tuple(self.get_static_groups()) + tuple(self.get_groups())
+        [group.update() for group in self.groups]  # pylint: disable=expression-not-assigned
+
     def update(self):
         """See interfaces.IForm"""
         self.update_widgets()
-        groups = []
-        # static groups list
-        for group_class in self.groups:
-            # only instantiate the group_class if it hasn't already
-            # been instantiated
-            if IGroup.providedBy(group_class):
-                group = group_class
-            else:
-                group = group_class(self.context, self.request, self)
-            groups.append(group)
-        # groups can also be added dynamically using adapters
-        for group in self.get_groups():
-            groups.append(group)
-        # update all groups
-        [group.update() for group in groups]  # pylint: disable=expression-not-assigned
-        self.groups = tuple(groups)
+        self.reset_groups()
         [subform.update() for subform in self.subforms]  # pylint: disable=expression-not-assigned
         [tabform.update() for tabform in self.tabforms]  # pylint: disable=expression-not-assigned
         self.request.registry.notify(FormUpdatedEvent(self))

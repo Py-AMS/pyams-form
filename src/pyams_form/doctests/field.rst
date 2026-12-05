@@ -11,7 +11,8 @@ A field manager organizes all fields to be displayed within a form. Each field
 is associated with additional meta-data. The simplest way to create a field
 manager is to specify the schema from which to extract all fields.
 
-  >>> from pyramid.testing import setUp, tearDown, DummyRequest
+  >>> from pyramid.testing import setUp, tearDown
+  >>> from pyams_utils.testing import DummyRequest
   >>> config = setUp(hook_zca=True)
 
   >>> from cornice import includeme as include_cornice

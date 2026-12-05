@@ -1,6 +1,11 @@
 Changelog
 =========
 
+3.0.0
+-----
+ - updated Python support for version 3.9 to 3.15 (3.13 is still the development platform)
+ - migrated to PyAMS v3
+
 2.1.3
 -----
  - updated doctests for Python 3.12

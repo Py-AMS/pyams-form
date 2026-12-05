@@ -81,7 +81,7 @@ one of the base classes. The groups are specified in a simple tuple:
   >>> class RegistrationAddForm(group.GroupForm, form.AddForm):
   ...     fields = field.Fields(IVehicleRegistration).select(
   ...         'firstName', 'lastName')
-  ...     groups = (LicenseGroup, CarGroup)
+  ...     _groups = (LicenseGroup, CarGroup)
   ...
   ...     def create(self, data):
   ...         return VehicleRegistration(**data)
@@ -321,7 +321,7 @@ Let's now have a look at an edit form for the vehicle registration:
   >>> class RegistrationEditForm(group.GroupForm, form.EditForm):
   ...     fields = field.Fields(IVehicleRegistration).select(
   ...         'firstName', 'lastName')
-  ...     groups = (LicenseGroup, CarGroup)
+  ...     _groups = (LicenseGroup, CarGroup)
 
   >>> config.registry.registerAdapter(factory, (None, IFormLayer, RegistrationEditForm), IContentTemplate)
 
@@ -520,7 +520,7 @@ form and assing a group instance:
 Instanciate the form and use a group class and a group instance:
 
   >>> carGroupInstance = CarGroup(edit.context, request, edit)
-  >>> edit.groups = (LicenseGroup, carGroupInstance)
+  >>> edit._groups = (LicenseGroup, carGroupInstance)
   >>> edit.update()
   >>> print(format_html(edit.render()))
   <form action=".">
@@ -655,7 +655,7 @@ field which is taken care of with the group.
   >>> class RegistrationEditForm(group.GroupForm, form.EditForm):
   ...     fields = field.Fields(IVehicleRegistration).omit(
   ...         'owner')
-  ...     groups = (OwnerGroup,)
+  ...     _groups = (OwnerGroup,)
 
   >>> config.registry.registerAdapter(factory, (None, IFormLayer, RegistrationEditForm), IContentTemplate)
 
@@ -800,12 +800,12 @@ The group can contains groups. Let's adapt the previous RegistrationEditForm:
   ...     legend = 'Registration'
   ...     fields = field.Fields(IVehicleRegistration).omit(
   ...         'owner')
-  ...     groups = (OwnerGroup,)
+  ...     _groups = (OwnerGroup,)
 
   >>> config.registry.registerAdapter(factory, (None, IFormLayer, VehicleRegistrationGroup), IContentTemplate)
 
   >>> class RegistrationEditForm(group.GroupForm, form.EditForm):
-  ...     groups = (VehicleRegistrationGroup,)
+  ...     _groups = (VehicleRegistrationGroup,)
 
   >>> factory = TemplateFactory(os.path.join(os.path.dirname(tests.__file__),
   ...                           'templates', 'simple-nested-groupedit.pt'), 'text/html')

@@ -34,7 +34,6 @@ from pyams_form.value import ComputedValueCreator, StaticValueCreator
 from pyams_utils.interfaces.form import IDataManager, NO_VALUE, NO_VALUE_STRING
 from pyams_utils.registry import query_utility
 
-
 __docformat__ = 'restructuredtext'
 
 
@@ -184,7 +183,7 @@ class Widget(Location):
 
     def extract(self, default=NO_VALUE):
         """See z3c.form.interfaces.IWidget."""
-        return self.request.params.get(self.name, default)
+        return self.request.get_param(self.name, default)
 
     render = get_widget_template()
 
@@ -283,14 +282,12 @@ class SequenceWidget(Widget):
 
     def extract(self, default=NO_VALUE):
         """See pyams_form.interfaces.widget.IWidget."""
-        params = self.request.params
-        if (self.name not in params and self.name + '-empty-marker' in params):
+        request = self.request
+        if (request.get_param(self.name) is None) and \
+                (request.get_param(f'{self.name}-empty-marker') is not None):
             return ()
-        try:
-            value = params.getall(self.name) or default
-        except AttributeError:
-            value = params.get(self.name, default)
-        if value != default:
+        value = request.get_param(self.name, default)
+        if (value != default) and (value is not None):
             values = []
             if not isinstance(value, (tuple, list)):
                 # this is here to make any single value a tuple
@@ -363,15 +360,14 @@ class MultiWidget(Widget):
     @property
     def counter_name(self):
         """Counter name getter"""
-        return '%s.count' % self.name
+        return f'{self.name}.count'
 
     @property
     def counter_marker(self):
         """Counter HTML marker getter"""
         # this get called in render from the template and contains always the
         # right amount of widgets we use.
-        return '<input type="hidden" name="%s" value="%d" />' % (
-            self.counter_name, len(self.widgets))
+        return f'<input type="hidden" name="{self.counter_name}" value="{len(self.widgets)}" />'
 
     @property
     def mode(self):
@@ -551,11 +547,11 @@ class MultiWidget(Widget):
         # Later we will setup the widgets based on this values. This is needed
         # because we probably set a new value in the form for our multi widget
         # which would generate a different set of widgets.
-        params = self.request.params
-        if params.get(self.counter_name) is None:
+        request = self.request
+        counter = request.get_param(self.counter_name, type=int)
+        if counter is None:
             # counter marker not found
             return NO_VALUE
-        counter = int(params.get(self.counter_name, 0))
         # extract value for existing widgets
         values = []
         append = values.append

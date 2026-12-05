@@ -146,8 +146,10 @@ class NumberDataConverter(BaseDataConverter):
 
     def to_field_value(self, value):
         """See interfaces.IDataConverter"""
-        if value == '':
+        if (value == '') or (value is None):
             return self.field.missing_value
+        if isinstance(value, self.type):
+            return value
         try:
             return self.formatter.parse(value)
         except NumberParseError as exc:

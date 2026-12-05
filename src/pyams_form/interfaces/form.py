@@ -370,6 +370,9 @@ class IGroupManager(IForm):
     def get_groups(self):
         """Internal groups iterator getter"""
 
+    def reset_groups(self):
+        """Reset groups to initial state"""
+
 
 class IGroup(IGroupManager):
     """A group of fields/widgets within a form."""

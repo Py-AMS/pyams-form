@@ -58,7 +58,7 @@ Let's start by testing if errors are correctly handled:
   >>> from pyramid.view import render_view
   >>> result = render_view(root, request, 'test-add-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'message': 'No data was created.',
+  {'@myams.message': 'No data was created.',
    'status': 'info'}
 
 No data has been created because no submit button value was provided:
@@ -66,7 +66,7 @@ No data has been created because no submit button value was provided:
   >>> request = testing.TestRequest(params={'form.buttons.add': 'Add'})
   >>> result = render_view(root, request, 'test-add-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'error_message': 'There were some errors.',
+  {'@myams.message': 'There were some errors.',
    'status': 'error',
    'widgets': [{'id': 'form-widgets-name',
                 'label': 'Name',
@@ -86,7 +86,7 @@ Let's try to provide new params to out form:
   ...                                       'form.buttons.add': 'Add'})
   >>> result = render_view(root, request, 'test-add-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'error_message': 'There were some errors.',
+  {'@myams.message': 'There were some errors.',
    'status': 'error',
    'widgets': [{'id': 'form-widgets-value',
                 'label': 'Value',
@@ -102,7 +102,9 @@ Finally: let's provide correct values:
   ...                                       'form.buttons.add': 'Add'})
   >>> result = render_view(root, request, 'test-add-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'status': 'reload'}
+  {'@myams.events': [{'payload': {'action': {'type': 'content'}},
+                      'type': 'navigation:action'}],
+   'status': 'success'}
   >>> 'pyams' in root
   True
   >>> root['pyams']
@@ -117,7 +119,7 @@ We can create a custom form renderer for this add form:
   >>> class TestAddFormRenderer(ContextRequestViewAdapter):
   ...     def render(self, changes):
   ...         return {'status': 'success',
-  ...                 'message': 'Content was correctly created.'}
+  ...                 '@myams.message': 'Content was correctly created.'}
   >>> config.registry.registerAdapter(TestAddFormRenderer,
   ...       required=(None, IFormLayer, ITestAddForm),
   ...       provided=IAJAXFormRenderer)
@@ -127,7 +129,7 @@ We can create a custom form renderer for this add form:
   ...                                       'form.buttons.add': 'Add'})
   >>> result = render_view(root, request, 'test-add-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'message': 'Content was correctly created.',
+  {'@myams.message': 'Content was correctly created.',
    'status': 'success'}
   >>> 'ztfy' in root
   True
@@ -145,14 +147,14 @@ Let's now try to create an AJAX edit form:
 
   >>> result = render_view(content, request, 'test-edit-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'message': 'No changes were applied.', 'status': 'info'}
+  {'@myams.message': 'No changes were applied.', 'status': 'info'}
 
 Like in the add form, a submit button is required to apply updates:
 
   >>> request = testing.TestRequest(params={'form.buttons.apply': 'Apply'})
   >>> result = render_view(content, request, 'test-edit-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'error_message': 'There were some errors.',
+  {'@myams.message': 'There were some errors.',
    'status': 'error',
    'widgets': [{'id': 'form-widgets-name',
                 'label': 'Name',
@@ -178,7 +180,7 @@ Let's try to provide other values:
   ...                                       'form.buttons.apply': 'Apply'})
   >>> result = render_view(content, request, 'test-edit-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'error_message': 'There were some errors.',
+  {'@myams.message': 'There were some errors.',
    'status': 'error',
    'widgets': [{'id': 'form-widgets-value',
                 'label': 'Value',
@@ -192,7 +194,7 @@ Finally, let's provide correct values:
   ...                                       'form.buttons.apply': 'Apply'})
   >>> result = render_view(content, request, 'test-edit-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'message': 'Data successfully updated.',
+  {'@myams.message': 'Data successfully updated.',
    'status': 'success'}
   >>> content.name
   'Zope 3'
@@ -206,7 +208,7 @@ We can also provide a custom renderer for an edit form:
   >>> class TestEditFormRenderer(ContextRequestViewAdapter):
   ...     def render(self, changes):
   ...         return {'status': 'success',
-  ...                 'message': 'Content was correctly updated.'}
+  ...                 '@myams.message': 'Content was correctly updated.'}
   >>> config.registry.registerAdapter(TestEditFormRenderer,
   ...       required=(None, IFormLayer, ITestEditForm),
   ...       provided=IAJAXFormRenderer)
@@ -216,7 +218,7 @@ We can also provide a custom renderer for an edit form:
   ...                                       'form.buttons.apply': 'Apply'})
   >>> result = render_view(content, request, 'test-edit-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'message': 'Content was correctly updated.',
+  {'@myams.message': 'Content was correctly updated.',
    'status': 'success'}
   >>> content.name
   'PyAMS'
@@ -355,7 +357,7 @@ Our form is needing a content and a layout templates:
   ...                                       'form.buttons.apply': 'Apply'})
   >>> result = render_view(content, request, 'test-edit-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'error_message': 'There were some errors.',
+  {'@myams.message': 'There were some errors.',
    'status': 'error',
    'widgets': [{'id': 'element-widgets-label',
                 'label': 'Label',
@@ -377,10 +379,10 @@ We can now provide correct values, but we have to restore the default form rende
   ...                                       'form.buttons.apply': 'Apply'})
   >>> result = render_view(content, request, 'test-edit-form.json')
   >>> pprint.pprint(json.loads(result.decode()))
-  {'events': [{'event_type': 'refresh',
+  {'@myams.message': 'Data successfully updated.',
+   'events': [{'event_type': 'refresh',
                'source': 'element.widgets.label',
                'value': 'PyAMS form'}],
-   'message': 'Data successfully updated.',
    'status': 'success'}
 
   >>> content.element.label
@@ -473,11 +475,11 @@ Let's get an example where:
     ...                                       'form.buttons.apply': 'Apply'})
     >>> result = render_view(content, request, 'test-edit-form.json')
     >>> pprint.pprint(json.loads(result.decode()))
-    {'callback': 'MyAPP.handlers.refreshWidget',
+    {'@myams.message': 'Data successfully updated.',
+     'callback': 'MyAPP.handlers.refreshWidget',
      'events': [{'event_type': 'refresh',
                  'source': 'element.widgets.label',
                  'value': 'PyAMS form'}],
-     'message': 'Data successfully updated.',
      'status': 'success'}
 
 

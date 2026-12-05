@@ -65,7 +65,7 @@ class Action:
 
     def is_executed(self):
         """Check if action was executed by looking for action name into request params"""
-        return self.name in self.request.params
+        return self.request.get_param(self.name) is not None
 
     def __repr__(self):
         return '<%s %r %r>' % (self.__class__.__name__, self.name, self.title)

@@ -84,8 +84,12 @@ class MultiWidget(HTMLFormElement, MultiWidgetBase, FormMixin):
                         condition=attrgetter('allow_removing'))
     def handle_remove(self, action):  # pylint: disable=unused-argument
         """Remove button handler"""
-        self.remove_widgets([widget.name for widget in self.widgets
-                             if '{}.remove'.format(widget.name) in self.request.params])
+        request = self.request
+        self.remove_widgets([
+            widget.name
+            for widget in self.widgets
+            if request.get_param(f'{widget.name}.remove') is not None
+        ])
 
 
 @adapter_config(required=(IDict, IFormLayer),

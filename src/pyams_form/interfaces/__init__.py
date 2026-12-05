@@ -167,8 +167,8 @@ class IField(Interface):
     show_default = Bool(title=_('Show default value'),
                         description=_('A flag, when set, makes the widget to display '
                                       'field|adapter provided default values'),
-                        default=True,
-                        required=False)
+                        required=False,
+                        default=True)
 
 
 class IFields(ISelectionManager):

@@ -43,13 +43,14 @@ class ImageWidget(ButtonWidget):
 
     def extract(self, default=NO_VALUE):
         """See pyams_form.interfaces.IWidget."""
-        params = self.request.params
-        if self.name + '.x' not in params:
+        request = self.request
+        x_value = request.get_param(f'{self.name}.x', type=int)
+        if x_value is None:
             return default
         return {
-            'x': int(params[self.name + '.x']),
-            'y': int(params[self.name + '.y']),
-            'value': params[self.name]
+            'x': x_value,
+            'y': request.get_param(f'{self.name}.y', type=int),
+            'value': request.get_param(self.name)
         }
 
     def json_data(self):

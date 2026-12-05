@@ -30,6 +30,8 @@ from pyams_utils.adapter import adapter_config
 
 __docformat__ = 'restructuredtext'
 
+from pyams_utils.interfaces.form import NO_VALUE
+
 
 @implementer_only(ICheckBoxWidget)
 class CheckBoxWidget(HTMLInputWidget, SequenceWidget):

@@ -62,6 +62,12 @@ from pyams_form import _  # pylint: disable=ungrouped-imports
 REDIRECT_STATUS_CODES = (300, 301, 302, 303, 304, 305, 307)
 
 
+def get_form_id(form, prefix=None):
+    """Get form ID"""
+    return (f"{prefix or form.prefix.strip('.').replace('.', '-')}"
+            f"_{ICacheKeyValue(form.get_content() if IForm.providedBy(form) else form.context)}")
+
+
 def get_form_weight(form):
     """Try to get form weight attribute"""
     try:
@@ -394,10 +400,10 @@ class Form(BaseForm):
         """See interfaces.IInputForm"""
         return self.prefix.strip('.')
 
-    @property
+    @reify
     def id(self):  # pylint: disable=invalid-name
         """Form ID"""
-        return self.name.replace('.', '-')
+        return get_form_id(self)
 
     def update_actions(self):
         """Update form actions"""

@@ -23,7 +23,7 @@ import sys
 from doctest import register_optionflag
 
 import lxml
-from pyramid.testing import DummyRequest
+from pyramid.request import apply_request_extensions
 from zope.component import adapts
 from zope.i18n.locales import locales
 from zope.interface import Interface, implementer, provider
@@ -41,7 +41,7 @@ from pyams_form.interfaces.form import IAJAXForm
 from pyams_form.interfaces.widget import IFileWidget
 from pyams_layer.interfaces import ISkin, PYAMS_BASE_SKIN_NAME
 from pyams_layer.skin import PyAMSSkin, apply_skin
-
+from pyams_utils.testing import DummyRequest
 
 __docformat__ = 'restructuredtext'
 
@@ -81,6 +81,7 @@ if sys.argv[-1].endswith('/bin/test'):
                 copy[key] = value
             kwargs['params'] = copy
         request = DummyRequest(**kwargs)
+        apply_request_extensions(request)
         request.locale = locales.getLocale('en')
         apply_skin(request, PYAMS_BASE_SKIN_NAME)
         return request
@@ -93,10 +94,8 @@ if sys.argv[-1].endswith('/bin/test'):
 
         def to_field_value(self, value):
             if value is None or value == '':
-                value = self.widget.request.params.get(self.widget.name + '.testing', '')
-                encoding = self.widget.request.params.get(
-                    self.widget.name + '.encoding', 'plain')
-
+                value = self.widget.request.get_param(f'{self.widget.name}.testing', '')
+                encoding = self.widget.request.get_param(f'{self.widget.name}.encoding', 'plain')
                 # allow for the case where the file contents are base64 encoded.
                 if encoding == 'base64':
                     value = base64.b64decode(value)

@@ -6,7 +6,8 @@ Action managers are components that manage all actions that can be taken
 within a view, usually a form. They are also responsible for executing actions
 when asked to do so.
 
-  >>> from pyramid.testing import setUp, tearDown, DummyRequest
+  >>> from pyramid.testing import setUp, tearDown
+  >>> from pyams_utils.testing import DummyRequest
   >>> config = setUp(hook_zca=True)
 
   >>> from cornice import includeme as include_cornice
@@ -153,7 +154,10 @@ When an action is executed, an execution adapter is looked up. If there is no
 adapter, nothing happens. So let's create a request that submits the apply
 button:
 
+  >>> from pyramid.request import apply_request_extensions
+
   >>> request = testing.TestRequest(params={'apply': 'Apply'})
+  >>> apply_request_extensions(request)
   >>> manager = SimpleActions(form, request, content)
 
 We also want to have two buttons in this case, so that we can ensure that only

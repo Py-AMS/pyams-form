@@ -23,6 +23,7 @@ import venusian
 from pyramid.config import ConfigurationError
 from pyramid.events import subscriber
 from pyramid.interfaces import IRequest
+from transaction.interfaces import ITransactionManager
 from zope.component import queryMultiAdapter
 from zope.interface import Interface, alsoProvides, implementer
 
@@ -37,6 +38,7 @@ from pyams_pagelet.pagelet import Pagelet
 from pyams_utils.adapter import adapter_config
 from pyams_utils.dict import merge_dict
 from pyams_utils.list import boolean_iter
+from pyams_zmi.ui.action import get_json_navigation_event
 
 
 __docformat__ = 'restructuredtext'
@@ -60,6 +62,12 @@ class AJAXForm:
         self.update()  # pylint: disable=no-member
         has_errors, errors = boolean_iter(self.get_errors())  # pylint: disable=no-member
         if has_errors:
+            try:
+                tm = ITransactionManager(self.context, None)
+            except TypeError:
+                pass
+            else:
+                tm.abort()
             return self.get_ajax_errors(errors)
         return self.get_ajax_output(self.finished_state.get('changes'))  # pylint: disable=no-member
 
@@ -109,10 +117,13 @@ class AJAXAddForm(AJAXForm):
         if changes is None:
             return {
                 'status': 'info',
-                'message': request.localizer.translate(self.no_changes_message)
+                '@myams.message': request.localizer.translate(self.no_changes_message)
             }
         return {
-            'status': 'reload'
+            'status': 'success',
+            '@myams.events': [
+                get_json_navigation_event('content')
+            ]
         }
 
 
@@ -138,18 +149,18 @@ class AJAXEditForm(AJAXForm):
         message = ''
         if result:
             status = result.get('status')
-            message = result.get('message')
+            message = result.get('@myams.message')
         if not changes:
             if not status:
                 result['status'] = 'info'
             if not message:
-                result['message'] = translate(self.no_changes_message)
+                result['@myams.message'] = translate(self.no_changes_message)
         else:
             if not status:
                 result['status'] = status = 'success'
             if not message:
                 if status == 'success':
-                    result['message'] = translate(self.success_message)
+                    result['@myams.message'] = translate(self.success_message)
         return result
 
 
@@ -224,7 +235,7 @@ class AJAXErrorRenderer:
         translate = self.request.localizer.translate
         result = {
             'status': 'error',
-            'error_message': translate(self.form.status)
+            '@myams.message': translate(self.form.status)
         }
         for error in errors:
             if isinstance(error, Exception):
@@ -313,7 +324,7 @@ class ajax_form_config:  # pylint: disable=invalid-name
             if xhr is not None:
                 ajax_settings['xhr'] = xhr
         else:
-            ajax_settings['xhr'] = True
+            ajax_settings['xhr'] = False
         if 'ajax_require_csrf' in settings:
             csrf = settings.pop('ajax_require_csrf')
             if csrf is not None:

@@ -894,7 +894,7 @@ it works.
 
   >>> addForm.prefix = 'person.form.add.'
   >>> addForm.id
-  'person-form-add'
+  'person-form-add_...'
 
 The template can then use those attributes, if it likes to.
 

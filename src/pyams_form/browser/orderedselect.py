@@ -21,13 +21,10 @@ from zope.schema.interfaces import IChoice, IList, ISequence, ITitledTokenizedTe
 from pyams_form.browser.widget import HTMLSelectWidget, add_field_class
 from pyams_form.interfaces.widget import IFieldWidget, IOrderedSelectWidget
 from pyams_form.widget import FieldWidget, SequenceWidget
-
+from pyams_layer.interfaces import IFormLayer
+from pyams_utils.adapter import adapter_config
 
 __docformat__ = "reStructuredText"
-
-from pyams_layer.interfaces import IFormLayer
-
-from pyams_utils.adapter import adapter_config
 
 
 @implementer_only(IOrderedSelectWidget)

@@ -256,7 +256,7 @@ class ImageButtonAction(ImageWidget, ButtonAction):
         return to_unicode(self.field.image)
 
     def is_executed(self):
-        return self.name + '.x' in self.request.params
+        return self.request.get_param(f'{self.name}.x') is not None
 
 
 @adapter_config(required=(IButtonForm, Interface, Interface),

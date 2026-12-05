@@ -68,7 +68,8 @@ widget manager level. By default the framework only supports field widgets,
 since the validation of field-absent widgets is generally not
 well-defined. Thus, we first need to create a schema.
 
-  >>> from pyramid.testing import setUp, tearDown, DummyRequest
+  >>> from pyramid.testing import setUp, tearDown
+  >>> from pyams_utils.testing import DummyRequest
   >>> config = setUp(hook_zca=True)
 
   >>> from cornice import includeme as include_cornice
