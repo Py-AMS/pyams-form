@@ -24,6 +24,13 @@ when asked to do so.
   >>> from pyams_form import testing
   >>> testing.setup_form_defaults(config.registry)
 
+The interface specification of the ``DummyRequest`` class must be created before
+any request is created, so that adapters registered later for this class match
+these requests, whatever the order in which doctests are run:
+
+  >>> from zope.interface import implementedBy
+  >>> _ = implementedBy(DummyRequest)
+
 
 Creating an action manager
 --------------------------

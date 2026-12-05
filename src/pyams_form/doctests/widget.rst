@@ -79,6 +79,13 @@ instantiate it using the request:
   >>> from pyams_form import widget
   >>> from pyams_form.testing import TestRequest
 
+The interface specification of the ``DummyRequest`` class must be created before
+any request is created, so that adapters registered later for this class match
+these requests, whatever the order in which doctests are run:
+
+  >>> from zope.interface import implementedBy
+  >>> _ = implementedBy(DummyRequest)
+
   >>> request = TestRequest()
   >>> age = widget.Widget(request)
 
@@ -226,11 +233,7 @@ Now we just have to update and render the widget:
 
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget required int-field"
-         value="" />
+  <input type="text" name="age" />
 
 There is no initial value for the widget, since there is no value in the
 request and the field does not provide a default. Let's now give our field a
@@ -239,22 +242,14 @@ default value and see what happens:
   >>> ageField.default = 30
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget required int-field"
-         value="30" />
+  <input type="text" name="age" value="30" />
 
 Again, the request value is honored above everything else:
 
   >>> ageWidget.request = TestRequest(params={'age': '25'})
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget required int-field"
-         value="25" />
+  <input type="text" name="age" value="25" />
 
 
 Creating and Using Context Widgets
@@ -276,11 +271,7 @@ value:
   >>> ageWidget.request = TestRequest()
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget required int-field"
-         value="45" />
+  <input type="text" name="age" value="45" />
 
 If the context value is unknown (None), the default value kicks in.
 
@@ -288,11 +279,7 @@ If the context value is unknown (None), the default value kicks in.
 
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget required int-field"
-         value="30" />
+  <input type="text" name="age" value="30" />
 
 Unless the widget is explicitely asked to not to show defaults.
 This is handy for EditForms.
@@ -301,11 +288,7 @@ This is handy for EditForms.
 
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget required int-field"
-         value="" />
+  <input type="text" name="age" value="" />
 
   >>> ageWidget.show_default = True
   >>> person.age = 45
@@ -316,11 +299,7 @@ value again:
   >>> ageWidget.ignore_context = True
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget required int-field"
-         value="30" />
+  <input type="text" name="age" value="30" />
 
 Again, the request value is honored above everything else:
 
@@ -328,11 +307,7 @@ Again, the request value is honored above everything else:
   >>> ageWidget.ignore_context = False
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget required int-field"
-         value="25" />
+  <input type="text" name="age" value="25" />
 
 But what happens if the object we are working on is security proxied? In
 particular, what happens, if the access to the attribute is denied. To see
@@ -456,11 +431,7 @@ Let's now instantiate, update and render the widget to see the default value:
   ...     interfaces.widget.IFieldWidget)
   >>> ageWidget.update()
   >>> print(ageWidget.render())
-  <input type="text"
-         id="age"
-         name="age"
-         class="text-widget int-field"
-         value="50" />
+  <input type="text" name="age" value="50" />
 
 This value is also respected by the json_data method:
   >>> from pprint import pprint
@@ -922,7 +893,7 @@ other code.
 
   >>> event = widget.WidgetEvent(ageWidget)
   >>> event
-  <WidgetEvent <TextWidget 'age'>>
+  <WidgetEvent <Widget 'age'>>
 
 These events provide the ``IWidgetEvent`` interface:
 
@@ -934,7 +905,7 @@ updated, ...
 
   >>> afterUpdate = widget.AfterWidgetUpdateEvent(ageWidget)
   >>> afterUpdate
-  <AfterWidgetUpdateEvent <TextWidget 'age'>>
+  <AfterWidgetUpdateEvent <Widget 'age'>>
 
 which provides another special interface:
 

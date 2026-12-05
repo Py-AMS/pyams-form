@@ -1,6 +1,12 @@
 Changelog
 =========
 
+3.0.2
+-----
+ - updated doctests so that they can run in local as well as in Gitlab CI (in previous
+   implementation, tests were depending on the order in which they were run, which could
+   vary between local and CI)
+
 3.0.1
 -----
  - removed pyams_zmi dependencies

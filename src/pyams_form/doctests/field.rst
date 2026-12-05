@@ -31,6 +31,13 @@ manager is to specify the schema from which to extract all fields.
   >>> from pyams_form import util, testing
   >>> testing.setup_form_defaults(config.registry)
 
+The interface specification of the ``DummyRequest`` class must be created before
+any request is created, so that adapters registered later for this class match
+these requests, whatever the order in which doctests are run:
+
+  >>> from zope.interface import implementedBy
+  >>> _ = implementedBy(DummyRequest)
+
 Thus, the first step is to create a schema:
 
   >>> import zope.interface
